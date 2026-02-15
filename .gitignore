@@ -1,0 +1,15 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+.env
+
+# Node
+node_modules/
+.next/
+
+# Data (generated, except sample)
+data/plugins.json
+
+# OS
+.DS_Store

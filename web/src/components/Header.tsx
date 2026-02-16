@@ -1,4 +1,6 @@
 import Link from "next/link";
+import { LanguageToggle } from "./LanguageToggle";
+import { T } from "./T";
 
 export function Header() {
   return (
@@ -12,14 +14,15 @@ export function Header() {
             href="/category/development-coding"
             className="text-muted-foreground hover:text-foreground transition-colors"
           >
-            Categories
+            <T k="nav.categories" />
           </Link>
           <Link
             href="/about"
             className="text-muted-foreground hover:text-foreground transition-colors"
           >
-            About
+            <T k="nav.about" />
           </Link>
+          <LanguageToggle />
         </nav>
       </div>
     </header>

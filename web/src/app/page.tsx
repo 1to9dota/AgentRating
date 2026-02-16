@@ -1,6 +1,8 @@
 import Link from "next/link";
 import { getAllPlugins, getCategories, getPluginsByCategory } from "@/lib/data";
 import { PluginCard } from "@/components/PluginCard";
+import { T } from "@/components/T";
+import { CategoryName } from "@/components/CategoryName";
 
 export default function Home() {
   const plugins = getAllPlugins();
@@ -12,11 +14,10 @@ export default function Home() {
       <section className="py-20 text-center">
         <div className="container mx-auto px-4">
           <h1 className="text-4xl font-bold tracking-tight sm:text-5xl">
-            Find the Best MCP Plugins
+            <T k="home.title" />
           </h1>
           <p className="mt-4 text-lg text-muted-foreground max-w-2xl mx-auto">
-            Data-driven ratings for Model Context Protocol servers. Updated
-            weekly.
+            <T k="home.subtitle" />
           </p>
         </div>
       </section>
@@ -27,18 +28,18 @@ export default function Home() {
           <span className="font-semibold text-foreground">
             {plugins.length}
           </span>{" "}
-          plugins rated{" "}
+          <T k="home.pluginsRated" />{" "}
           <span className="mx-2" aria-hidden="true">
             &middot;
           </span>{" "}
           <span className="font-semibold text-foreground">
             {categories.length}
           </span>{" "}
-          categories{" "}
+          <T k="home.categories" />{" "}
           <span className="mx-2" aria-hidden="true">
             &middot;
           </span>{" "}
-          Updated weekly
+          <T k="home.updatedWeekly" />
         </div>
       </section>
 
@@ -59,13 +60,13 @@ export default function Home() {
                       href={`/category/${category.slug}`}
                       className="text-2xl font-bold hover:underline"
                     >
-                      {category.name}
+                      <CategoryName slug={category.slug} fallback={category.name} />
                     </Link>
                     <Link
                       href={`/category/${category.slug}`}
                       className="text-sm text-muted-foreground hover:text-foreground transition-colors"
                     >
-                      View all &rarr;
+                      <T k="home.viewAll" />
                     </Link>
                   </div>
                   <div className="space-y-3">

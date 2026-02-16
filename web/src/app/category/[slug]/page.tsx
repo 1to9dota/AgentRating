@@ -3,6 +3,8 @@ import Link from "next/link";
 import { getPluginsByCategory } from "@/lib/data";
 import { CATEGORIES } from "@/lib/types";
 import { PluginCard } from "@/components/PluginCard";
+import { T } from "@/components/T";
+import { CategoryName } from "@/components/CategoryName";
 
 interface Props {
   params: Promise<{ slug: string }>;
@@ -13,7 +15,7 @@ export async function generateStaticParams() {
   return Object.keys(CATEGORIES).map((slug) => ({ slug }));
 }
 
-// 动态生成每个分类页的 metadata
+// 动态生成每个分类页的 metadata（英文，用于 SEO）
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const name = CATEGORIES[slug] || slug;
@@ -25,7 +27,6 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function CategoryPage({ params }: Props) {
   const { slug } = await params;
-  const categoryName = CATEGORIES[slug] || slug;
   const plugins = getPluginsByCategory(slug);
 
   return (
@@ -33,23 +34,31 @@ export default async function CategoryPage({ params }: Props) {
       {/* 面包屑导航 */}
       <nav className="mb-8 text-sm text-muted-foreground">
         <Link href="/" className="hover:text-foreground transition-colors">
-          Home
+          <T k="breadcrumb.home" />
         </Link>
         <span className="mx-2" aria-hidden="true">
           /
         </span>
-        <span>Categories</span>
+        <span>
+          <T k="breadcrumb.categories" />
+        </span>
         <span className="mx-2" aria-hidden="true">
           /
         </span>
-        <span className="text-foreground">{categoryName}</span>
+        <span className="text-foreground">
+          <CategoryName slug={slug} />
+        </span>
       </nav>
 
       {/* 页面标题 */}
-      <h1 className="text-3xl font-bold tracking-tight">{categoryName}</h1>
+      <h1 className="text-3xl font-bold tracking-tight">
+        <CategoryName slug={slug} />
+      </h1>
       <p className="mt-2 text-muted-foreground">
-        {plugins.length} {plugins.length === 1 ? "plugin" : "plugins"} in this
-        category
+        <T
+          k={plugins.length === 1 ? "category.pluginCountSingular" : "category.pluginCount"}
+          params={{ count: plugins.length }}
+        />
       </p>
 
       {/* 插件排名列表 */}
@@ -61,8 +70,12 @@ export default async function CategoryPage({ params }: Props) {
         </div>
       ) : (
         <div className="mt-12 text-center text-muted-foreground">
-          <p>No plugins in this category yet.</p>
-          <p className="mt-1 text-sm">Check back soon — we update weekly.</p>
+          <p>
+            <T k="category.emptyTitle" />
+          </p>
+          <p className="mt-1 text-sm">
+            <T k="category.emptySubtitle" />
+          </p>
         </div>
       )}
 
@@ -72,7 +85,7 @@ export default async function CategoryPage({ params }: Props) {
           href="/"
           className="text-sm text-muted-foreground hover:text-foreground transition-colors"
         >
-          &larr; Back to all categories
+          <T k="category.back" />
         </Link>
       </div>
     </div>

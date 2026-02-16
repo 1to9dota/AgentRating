@@ -18,6 +18,8 @@ import { CATEGORIES, PluginScores } from "@/lib/types";
 import { ScoreBadge } from "@/components/ScoreBadge";
 import { RadarChart } from "@/components/RadarChart";
 import { PluginCard } from "@/components/PluginCard";
+import { T } from "@/components/T";
+import { CategoryName } from "@/components/CategoryName";
 
 // --- 辅助函数 ---
 
@@ -43,15 +45,23 @@ function timeAgo(dateStr: string): string {
   return "just now";
 }
 
-// --- 分数条组件 ---
+// --- 分数条组件（label 支持 ReactNode 以兼容 T 组件） ---
 
-const DIMENSION_LABELS: Record<keyof PluginScores, string> = {
-  popularity: "Popularity",
-  maintenance: "Maintenance",
-  community: "Community",
-  documentation: "Documentation",
-  code_quality: "Code Quality",
-};
+const DIMENSION_KEYS: (keyof PluginScores)[] = [
+  "popularity",
+  "maintenance",
+  "community",
+  "documentation",
+  "code_quality",
+];
+
+const DIMENSION_TRANSLATION_KEYS = {
+  popularity: "score.popularity",
+  maintenance: "score.maintenance",
+  community: "score.community",
+  documentation: "score.documentation",
+  code_quality: "score.codeQuality",
+} as const;
 
 const DIMENSION_COLORS: Record<keyof PluginScores, string> = {
   popularity: "bg-blue-500",
@@ -66,7 +76,7 @@ function ScoreBar({
   value,
   color,
 }: {
-  label: string;
+  label: React.ReactNode;
   value: number;
   color: string;
 }) {
@@ -109,6 +119,28 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   };
 }
 
+// --- GitHub Stats 网格项（label 支持 ReactNode） ---
+
+function StatItem({
+  icon,
+  label,
+  value,
+}: {
+  icon: React.ReactNode;
+  label: React.ReactNode;
+  value: string;
+}) {
+  return (
+    <div className="flex items-center gap-3 rounded-lg border p-4">
+      <span className="text-muted-foreground">{icon}</span>
+      <div>
+        <div className="text-xs text-muted-foreground">{label}</div>
+        <div className="font-semibold text-sm">{value}</div>
+      </div>
+    </div>
+  );
+}
+
 // --- 页面组件 ---
 
 export default async function PluginDetailPage({ params }: Props) {
@@ -119,21 +151,17 @@ export default async function PluginDetailPage({ params }: Props) {
     notFound();
   }
 
-  const categoryName = CATEGORIES[plugin.category] || plugin.category_name;
-
   // 同分类的其他插件（排除自身），取前 3
   const similarPlugins = getPluginsByCategory(plugin.category)
     .filter((p) => p.slug !== plugin.slug)
     .slice(0, 3);
-
-  const DIMENSIONS = Object.keys(DIMENSION_LABELS) as (keyof PluginScores)[];
 
   return (
     <div className="container mx-auto max-w-4xl px-4 py-12">
       {/* 面包屑导航 */}
       <nav className="mb-8 text-sm text-muted-foreground">
         <Link href="/" className="hover:text-foreground transition-colors">
-          Home
+          <T k="breadcrumb.home" />
         </Link>
         <span className="mx-2" aria-hidden="true">
           /
@@ -142,7 +170,7 @@ export default async function PluginDetailPage({ params }: Props) {
           href={`/category/${plugin.category}`}
           className="hover:text-foreground transition-colors"
         >
-          {categoryName}
+          <CategoryName slug={plugin.category} />
         </Link>
         <span className="mx-2" aria-hidden="true">
           /
@@ -166,7 +194,7 @@ export default async function PluginDetailPage({ params }: Props) {
                 href={`/category/${plugin.category}`}
                 className="inline-flex items-center rounded-full border px-3 py-1 text-xs font-medium hover:bg-muted transition-colors"
               >
-                {categoryName}
+                <CategoryName slug={plugin.category} />
               </Link>
               {/* GitHub 链接 */}
               <a
@@ -189,7 +217,9 @@ export default async function PluginDetailPage({ params }: Props) {
 
       {/* ========== 2. Scores: 雷达图 + 分数条 ========== */}
       <section className="mb-12">
-        <h2 className="text-xl font-semibold mb-6">Score Breakdown</h2>
+        <h2 className="text-xl font-semibold mb-6">
+          <T k="plugin.scoreBreakdown" />
+        </h2>
         <div className="flex flex-col md:flex-row gap-8 items-center md:items-start">
           {/* 雷达图 */}
           <div className="shrink-0">
@@ -197,10 +227,10 @@ export default async function PluginDetailPage({ params }: Props) {
           </div>
           {/* 各维度分数条 */}
           <div className="flex-1 w-full space-y-4">
-            {DIMENSIONS.map((key) => (
+            {DIMENSION_KEYS.map((key) => (
               <ScoreBar
                 key={key}
-                label={DIMENSION_LABELS[key]}
+                label={<T k={DIMENSION_TRANSLATION_KEYS[key]} />}
                 value={plugin.scores[key]}
                 color={DIMENSION_COLORS[key]}
               />
@@ -211,7 +241,9 @@ export default async function PluginDetailPage({ params }: Props) {
 
       {/* ========== 3. AI Review ========== */}
       <section className="mb-12">
-        <h2 className="text-xl font-semibold mb-4">AI Review</h2>
+        <h2 className="text-xl font-semibold mb-4">
+          <T k="plugin.aiReview" />
+        </h2>
         <div className="rounded-lg border bg-muted/30 p-6">
           <p className="text-sm leading-relaxed text-muted-foreground whitespace-pre-line">
             {plugin.ai_summary}
@@ -221,14 +253,16 @@ export default async function PluginDetailPage({ params }: Props) {
 
       {/* ========== 4. GitHub Stats ========== */}
       <section className="mb-12">
-        <h2 className="text-xl font-semibold mb-4">GitHub Stats</h2>
+        <h2 className="text-xl font-semibold mb-4">
+          <T k="plugin.githubStats" />
+        </h2>
         <div className="grid grid-cols-2 sm:grid-cols-3 gap-4">
-          <StatItem icon={<Star className="h-4 w-4" />} label="Stars" value={plugin.stars.toLocaleString()} />
-          <StatItem icon={<GitFork className="h-4 w-4" />} label="Forks" value={plugin.forks.toLocaleString()} />
-          <StatItem icon={<Users className="h-4 w-4" />} label="Contributors" value={plugin.contributors.toLocaleString()} />
-          <StatItem icon={<Code2 className="h-4 w-4" />} label="Language" value={plugin.language || "N/A"} />
-          <StatItem icon={<Clock className="h-4 w-4" />} label="Last Updated" value={timeAgo(plugin.last_updated)} />
-          <StatItem icon={<AlertCircle className="h-4 w-4" />} label="Open Issues" value={plugin.open_issues.toLocaleString()} />
+          <StatItem icon={<Star className="h-4 w-4" />} label={<T k="plugin.stars" />} value={plugin.stars.toLocaleString()} />
+          <StatItem icon={<GitFork className="h-4 w-4" />} label={<T k="plugin.forks" />} value={plugin.forks.toLocaleString()} />
+          <StatItem icon={<Users className="h-4 w-4" />} label={<T k="plugin.contributors" />} value={plugin.contributors.toLocaleString()} />
+          <StatItem icon={<Code2 className="h-4 w-4" />} label={<T k="plugin.language" />} value={plugin.language || "N/A"} />
+          <StatItem icon={<Clock className="h-4 w-4" />} label={<T k="plugin.lastUpdated" />} value={timeAgo(plugin.last_updated)} />
+          <StatItem icon={<AlertCircle className="h-4 w-4" />} label={<T k="plugin.openIssues" />} value={plugin.open_issues.toLocaleString()} />
         </div>
       </section>
 
@@ -236,7 +270,7 @@ export default async function PluginDetailPage({ params }: Props) {
       {similarPlugins.length > 0 && (
         <section className="mb-12">
           <h2 className="text-xl font-semibold mb-4">
-            Similar Plugins in {categoryName}
+            <T k="plugin.similarIn" params={{ category: CATEGORIES[plugin.category] || plugin.category_name }} />
           </h2>
           <div className="space-y-3">
             {similarPlugins.map((p) => (
@@ -252,36 +286,14 @@ export default async function PluginDetailPage({ params }: Props) {
           href={`/category/${plugin.category}`}
           className="text-sm text-muted-foreground hover:text-foreground transition-colors"
         >
-          &larr; Back to {categoryName}
+          <T k="plugin.backToCategory" params={{ category: CATEGORIES[plugin.category] || plugin.category_name }} />
         </Link>
         <Link
           href="/"
           className="text-sm text-muted-foreground hover:text-foreground transition-colors"
         >
-          &larr; Home
+          <T k="plugin.backHome" />
         </Link>
-      </div>
-    </div>
-  );
-}
-
-// --- GitHub Stats 网格项 ---
-
-function StatItem({
-  icon,
-  label,
-  value,
-}: {
-  icon: React.ReactNode;
-  label: string;
-  value: string;
-}) {
-  return (
-    <div className="flex items-center gap-3 rounded-lg border p-4">
-      <span className="text-muted-foreground">{icon}</span>
-      <div>
-        <div className="text-xs text-muted-foreground">{label}</div>
-        <div className="font-semibold text-sm">{value}</div>
       </div>
     </div>
   );

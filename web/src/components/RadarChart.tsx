@@ -1,10 +1,13 @@
+"use client";
+
 import { PluginScores } from "@/lib/types";
+import { useLocale } from "./LocaleProvider";
+import { t } from "@/lib/i18n";
 
 interface RadarChartProps {
   scores: PluginScores;
 }
 
-const LABELS = ["Popularity", "Maintenance", "Community", "Docs", "Code"];
 const KEYS: (keyof PluginScores)[] = [
   "popularity",
   "maintenance",
@@ -14,6 +17,15 @@ const KEYS: (keyof PluginScores)[] = [
 ];
 
 export function RadarChart({ scores }: RadarChartProps) {
+  const { locale } = useLocale();
+  const labels = [
+    t(locale, "score.popularity"),
+    t(locale, "score.maintenance"),
+    t(locale, "score.community"),
+    t(locale, "score.documentation"),
+    t(locale, "score.codeQuality"),
+  ];
+
   const cx = 125,
     cy = 125,
     r = 90;
@@ -100,7 +112,7 @@ export function RadarChart({ scores }: RadarChartProps) {
             dominantBaseline="middle"
             className="text-[10px] fill-muted-foreground"
           >
-            {LABELS[i]}
+            {labels[i]}
           </text>
         );
       })}

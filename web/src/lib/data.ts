@@ -3,11 +3,20 @@ import fs from "fs";
 import path from "path";
 
 function loadPlugins(): Plugin[] {
-  // 优先读 data/plugins.json，否则读 sample
-  const dataPath = path.join(process.cwd(), "..", "data", "plugins.json");
-  const samplePath = path.join(process.cwd(), "..", "data", "plugins.sample.json");
+  // 多路径查找：兼容本地开发和 Vercel 部署
+  const candidates = [
+    path.join(process.cwd(), "data", "plugins.json"),
+    path.join(process.cwd(), "..", "data", "plugins.json"),
+    path.join(process.cwd(), "data", "plugins.sample.json"),
+    path.join(process.cwd(), "..", "data", "plugins.sample.json"),
+  ];
 
-  const filePath = fs.existsSync(dataPath) ? dataPath : samplePath;
+  const filePath = candidates.find((p) => fs.existsSync(p));
+  if (!filePath) {
+    console.warn("No plugins data file found, returning empty array");
+    return [];
+  }
+
   const raw = fs.readFileSync(filePath, "utf-8");
   return JSON.parse(raw) as Plugin[];
 }

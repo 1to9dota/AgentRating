@@ -296,7 +296,13 @@ async def main() -> None:
     with open(output_path, "w", encoding="utf-8") as f:
         json.dump(results, f, indent=2, ensure_ascii=False)
 
-    print(f"\n已写入 {output_path}（{len(results)} 个插件）")
+    # 同时写入 web/data/ 目录供前端构建使用
+    web_data_path = output_path.parent.parent / "web" / "data" / output_path.name
+    web_data_path.parent.mkdir(parents=True, exist_ok=True)
+    with open(web_data_path, "w", encoding="utf-8") as f:
+        json.dump(results, f, indent=2, ensure_ascii=False)
+
+    print(f"\n已写入 {output_path} 和 {web_data_path}（{len(results)} 个插件）")
 
 
 if __name__ == "__main__":

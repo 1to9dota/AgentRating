@@ -31,20 +31,25 @@ def test_analysis_result_fields():
 # ──────────────────────────────────────────────
 @pytest.mark.asyncio
 async def test_analyze_readme_returns_analysis():
-    """验证 analyze_readme 能正确调用 Claude API 并解析返回的 JSON"""
-    # 构造 mock 响应
-    mock_response = MagicMock()
-    mock_response.content = [MagicMock()]
-    mock_response.content[0].text = '''{
+    """验证 analyze_readme 能正确调用 OpenAI API 并解析返回的 JSON"""
+    # 构造 mock 响应（OpenAI chat completions 格式）
+    mock_message = MagicMock()
+    mock_message.content = '''{
         "doc_score": 8.0,
         "one_liner": "Secure filesystem access for Claude",
         "summary": "A well-documented filesystem server. It provides safe file operations with clear examples.",
         "category_suggestion": "Development & Coding"
     }'''
 
+    mock_choice = MagicMock()
+    mock_choice.message = mock_message
+
+    mock_response = MagicMock()
+    mock_response.choices = [mock_choice]
+
     # 构造 mock 客户端
     mock_client = AsyncMock()
-    mock_client.messages.create = AsyncMock(return_value=mock_response)
+    mock_client.chat.completions.create = AsyncMock(return_value=mock_response)
 
     # 替换 _get_client 以注入 mock
     with patch("scripts.analyze._get_client", return_value=mock_client):
@@ -59,10 +64,10 @@ async def test_analyze_readme_returns_analysis():
         assert "well-documented" in result.summary
         assert result.category_suggestion == "Development & Coding"
 
-    # 验证 Claude API 被调用了一次
-    mock_client.messages.create.assert_called_once()
+    # 验证 OpenAI API 被调用了一次
+    mock_client.chat.completions.create.assert_called_once()
 
     # 验证调用参数中包含正确的模型名
-    call_kwargs = mock_client.messages.create.call_args
-    assert call_kwargs.kwargs["model"] == "claude-sonnet-4-5-20250929"
+    call_kwargs = mock_client.chat.completions.create.call_args
+    assert call_kwargs.kwargs["model"] == "gpt-4o-mini"
     assert call_kwargs.kwargs["max_tokens"] == 500

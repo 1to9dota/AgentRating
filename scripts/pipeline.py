@@ -152,9 +152,9 @@ async def run_pipeline(limit: int = 100) -> list[dict]:
     print(f"      成功采集 {len(collected)}/{len(entries)} 个")
 
     # ---- Step 3: AI 分析 README ----
-    has_api_key = bool(os.environ.get("ANTHROPIC_API_KEY", ""))
+    has_api_key = bool(os.environ.get("OPENAI_API_KEY", ""))
     if not has_api_key:
-        print("[3/5] 未设置 ANTHROPIC_API_KEY，使用默认值代替 AI 分析...")
+        print("[3/5] 未设置 OPENAI_API_KEY，使用默认值代替 AI 分析...")
     else:
         print(f"[3/5] AI 分析 README...")
 

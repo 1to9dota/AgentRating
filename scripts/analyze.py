@@ -16,6 +16,8 @@ class AnalysisResult:
     one_liner: str            # 一句话描述（最多 80 字符）
     summary: str              # 评测摘要（2-3 句话）
     category_suggestion: str  # 建议分类
+    install_guide: str        # 安装配置指南（Markdown 格式）
+    usage_guide: str          # 使用方法指南（Markdown 格式）
 
 
 # 文档评分的系统提示词，包含详细评分标准和分类列表
@@ -42,6 +44,20 @@ Given a plugin name and its README content, evaluate the documentation quality a
    - "AI & LLM"
    - "Design & Media"
 
+5. "install_guide" (string, Markdown format): Extract or generate a clear installation guide from the README. Include:
+   - Package manager command (npm/npx/pip/uvx etc.)
+   - Claude Desktop configuration JSON snippet if available (the mcpServers config block)
+   - Any required environment variables or API keys
+   If the README lacks install info, provide a best-guess based on the repo name and language.
+   Keep it concise and actionable. Use Markdown formatting with code blocks.
+
+6. "usage_guide" (string, Markdown format): Extract or generate a practical usage guide. Include:
+   - 2-3 key features or tools the plugin provides
+   - Example prompts or commands a user could try with Claude
+   - Any important configuration options
+   If README lacks usage info, describe the main capabilities based on the plugin description.
+   Keep it concise and practical. Use Markdown formatting.
+
 Return ONLY valid JSON. No markdown code fences, no extra text."""
 
 # README 最大截断长度，避免 token 超限
@@ -50,7 +66,11 @@ _MAX_README_LENGTH = 8000
 
 def _get_client() -> AsyncOpenAI:
     """创建 AsyncOpenAI 客户端（可在测试中 mock）"""
-    return AsyncOpenAI(api_key=os.environ["OPENAI_API_KEY"])
+    return AsyncOpenAI(
+        api_key=os.environ["OPENAI_API_KEY"],
+        timeout=60.0,
+        max_retries=3,
+    )
 
 
 async def analyze_readme(plugin_name: str, readme_text: str) -> AnalysisResult:
@@ -75,7 +95,7 @@ async def analyze_readme(plugin_name: str, readme_text: str) -> AnalysisResult:
     # 调用 OpenAI API
     response = await client.chat.completions.create(
         model="gpt-4o-mini",
-        max_tokens=500,
+        max_tokens=1500,
         messages=[
             {"role": "system", "content": _SYSTEM_PROMPT},
             {"role": "user", "content": user_message},
@@ -91,4 +111,6 @@ async def analyze_readme(plugin_name: str, readme_text: str) -> AnalysisResult:
         one_liner=data["one_liner"],
         summary=data["summary"],
         category_suggestion=data["category_suggestion"],
+        install_guide=data.get("install_guide", ""),
+        usage_guide=data.get("usage_guide", ""),
     )

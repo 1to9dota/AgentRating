@@ -29,6 +29,8 @@ export interface Plugin {
   overall_score: number;
   ai_summary: string;
   one_liner: string;
+  install_guide: string;
+  usage_guide: string;
 }
 
 export interface Category {

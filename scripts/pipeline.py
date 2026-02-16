@@ -159,36 +159,48 @@ async def run_pipeline(limit: int = 100) -> list[dict]:
         print(f"[3/5] AI 分析 README...")
 
     analyses: list[AnalysisResult | None] = []
-    for i, (entry, repo_data) in enumerate(collected, 1):
-        if i % 10 == 0 or i == 1:
-            print(f"      分析中 {i}/{len(collected)} — {entry.owner}/{entry.repo}")
 
+    # 使用信号量控制并发，避免同时发送过多请求
+    sem = asyncio.Semaphore(5)
+
+    async def _analyze_one(idx: int, entry: PluginEntry, repo_data: RepoData) -> AnalysisResult:
         if not has_api_key:
-            # 无 API key 时使用默认值
-            analyses.append(AnalysisResult(
+            return AnalysisResult(
                 doc_score=5.0,
                 one_liner=entry.description[:80] if entry.description else "MCP server plugin",
                 summary=entry.description or "No description available.",
                 category_suggestion="",
-            ))
-        else:
+                install_guide="",
+                usage_guide="",
+            )
+        async with sem:
+            if idx % 10 == 0 or idx == 1:
+                print(f"      分析中 {idx}/{len(collected)} — {entry.owner}/{entry.repo}")
             try:
-                result = await analyze_readme(
+                return await analyze_readme(
                     f"{entry.owner}/{entry.repo}",
                     repo_data.readme_text,
                 )
-                analyses.append(result)
             except Exception as e:
                 print(f"      [跳过分析] {entry.owner}/{entry.repo}: {e}")
-                # 分析失败时也用默认值
-                analyses.append(AnalysisResult(
+                return AnalysisResult(
                     doc_score=5.0,
                     one_liner=entry.description[:80] if entry.description else "MCP server plugin",
                     summary=entry.description or "No description available.",
                     category_suggestion="",
-                ))
+                    install_guide="",
+                    usage_guide="",
+                )
 
-    print(f"      分析完成")
+    tasks = [
+        _analyze_one(i, entry, repo_data)
+        for i, (entry, repo_data) in enumerate(collected, 1)
+    ]
+    analyses = await asyncio.gather(*tasks)
+    analyses = list(analyses)
+
+    ai_success = sum(1 for a in analyses if a.install_guide or a.usage_guide)
+    print(f"      分析完成（{ai_success}/{len(analyses)} 个包含使用攻略）")
 
     # ---- Step 4: 计算评分 ----
     print(f"[4/5] 计算评分...")
@@ -252,6 +264,8 @@ async def run_pipeline(limit: int = 100) -> list[dict]:
             "overall_score": scores.overall,
             "ai_summary": analysis.summary,
             "one_liner": analysis.one_liner,
+            "install_guide": analysis.install_guide,
+            "usage_guide": analysis.usage_guide,
         })
 
     # 按总分降序排序

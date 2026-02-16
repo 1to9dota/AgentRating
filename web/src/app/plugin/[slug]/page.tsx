@@ -18,6 +18,7 @@ import { CATEGORIES, PluginScores } from "@/lib/types";
 import { ScoreBadge } from "@/components/ScoreBadge";
 import { RadarChart } from "@/components/RadarChart";
 import { PluginCard } from "@/components/PluginCard";
+import { MarkdownContent } from "@/components/MarkdownContent";
 import { T } from "@/components/T";
 import { CategoryName } from "@/components/CategoryName";
 
@@ -251,7 +252,45 @@ export default async function PluginDetailPage({ params }: Props) {
         </div>
       </section>
 
-      {/* ========== 4. GitHub Stats ========== */}
+      {/* ========== 4. Quick Start Guide ========== */}
+      {(plugin.install_guide || plugin.usage_guide) ? (
+        <section className="mb-12">
+          <h2 className="text-xl font-semibold mb-4">
+            <T k="plugin.quickStart" />
+          </h2>
+          <div className="rounded-lg border bg-muted/30 p-6 space-y-6">
+            {plugin.install_guide && (
+              <div>
+                <h3 className="text-sm font-semibold mb-3 text-foreground">
+                  <T k="plugin.installation" />
+                </h3>
+                <MarkdownContent content={plugin.install_guide} />
+              </div>
+            )}
+            {plugin.usage_guide && (
+              <div>
+                <h3 className="text-sm font-semibold mb-3 text-foreground">
+                  <T k="plugin.usage" />
+                </h3>
+                <MarkdownContent content={plugin.usage_guide} />
+              </div>
+            )}
+          </div>
+        </section>
+      ) : (
+        <section className="mb-12">
+          <h2 className="text-xl font-semibold mb-4">
+            <T k="plugin.quickStart" />
+          </h2>
+          <div className="rounded-lg border bg-muted/30 p-6">
+            <p className="text-sm text-muted-foreground">
+              <T k="plugin.noGuide" />
+            </p>
+          </div>
+        </section>
+      )}
+
+      {/* ========== 5. GitHub Stats ========== */}
       <section className="mb-12">
         <h2 className="text-xl font-semibold mb-4">
           <T k="plugin.githubStats" />
@@ -266,7 +305,7 @@ export default async function PluginDetailPage({ params }: Props) {
         </div>
       </section>
 
-      {/* ========== 5. Similar Plugins ========== */}
+      {/* ========== 6. Similar Plugins ========== */}
       {similarPlugins.length > 0 && (
         <section className="mb-12">
           <h2 className="text-xl font-semibold mb-4">

@@ -37,6 +37,10 @@ export const translations = {
     "plugin.language": "Language",
     "plugin.lastUpdated": "Last Updated",
     "plugin.openIssues": "Open Issues",
+    "plugin.quickStart": "Quick Start Guide",
+    "plugin.installation": "Installation & Configuration",
+    "plugin.usage": "Usage Guide",
+    "plugin.noGuide": "No usage guide available yet. Check the GitHub repository for details.",
     "plugin.backToCategory": "← Back to {category}",
     "plugin.backHome": "← Home",
 
@@ -136,6 +140,10 @@ export const translations = {
     "plugin.language": "语言",
     "plugin.lastUpdated": "最近更新",
     "plugin.openIssues": "未关闭 Issue",
+    "plugin.quickStart": "快速上手",
+    "plugin.installation": "安装与配置",
+    "plugin.usage": "使用方法",
+    "plugin.noGuide": "暂无使用攻略，请查看 GitHub 仓库获取详情。",
     "plugin.backToCategory": "← 返回 {category}",
     "plugin.backHome": "← 首页",
 

@@ -18,12 +18,16 @@ def test_analysis_result_fields():
         one_liner="A great MCP server for testing",
         summary="This server provides excellent testing capabilities. It is well documented.",
         category_suggestion="Development & Coding",
+        install_guide="```bash\nnpx test-server\n```",
+        usage_guide="Ask Claude to run tests.",
     )
 
     assert result.doc_score == 7.5
     assert result.one_liner == "A great MCP server for testing"
     assert "excellent testing" in result.summary
     assert result.category_suggestion == "Development & Coding"
+    assert "npx" in result.install_guide
+    assert result.usage_guide != ""
 
 
 # ──────────────────────────────────────────────
@@ -38,7 +42,9 @@ async def test_analyze_readme_returns_analysis():
         "doc_score": 8.0,
         "one_liner": "Secure filesystem access for Claude",
         "summary": "A well-documented filesystem server. It provides safe file operations with clear examples.",
-        "category_suggestion": "Development & Coding"
+        "category_suggestion": "Development & Coding",
+        "install_guide": "```bash\\nnpx @modelcontextprotocol/server-filesystem /path/to/dir\\n```",
+        "usage_guide": "Ask Claude to read, write, or search files in the allowed directory."
     }'''
 
     mock_choice = MagicMock()
@@ -63,6 +69,8 @@ async def test_analyze_readme_returns_analysis():
         assert result.one_liner == "Secure filesystem access for Claude"
         assert "well-documented" in result.summary
         assert result.category_suggestion == "Development & Coding"
+        assert "npx" in result.install_guide
+        assert result.usage_guide != ""
 
     # 验证 OpenAI API 被调用了一次
     mock_client.chat.completions.create.assert_called_once()
@@ -70,4 +78,4 @@ async def test_analyze_readme_returns_analysis():
     # 验证调用参数中包含正确的模型名
     call_kwargs = mock_client.chat.completions.create.call_args
     assert call_kwargs.kwargs["model"] == "gpt-4o-mini"
-    assert call_kwargs.kwargs["max_tokens"] == 500
+    assert call_kwargs.kwargs["max_tokens"] == 1500

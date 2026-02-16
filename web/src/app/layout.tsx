@@ -13,6 +13,18 @@ export const metadata: Metadata = {
   },
   description:
     "Data-driven ratings for MCP plugins. Compare and find the best Model Context Protocol servers for Claude.",
+  openGraph: {
+    title: "AgentRating — Find the Best MCP Plugins",
+    description: "Data-driven ratings for MCP plugins. Compare and find the best Model Context Protocol servers for Claude.",
+    url: "https://agentrating.com",
+    siteName: "AgentRating",
+    type: "website",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "AgentRating — Find the Best MCP Plugins",
+    description: "Data-driven ratings for MCP plugins.",
+  },
 };
 
 export default function RootLayout({
